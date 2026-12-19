@@ -1,16 +1,59 @@
-*.iml
-.gradle
+# Gradle & Kotlin
+.gradle/
 .kotlin/
-/local.properties
-/.idea/
-.DS_Store
-/build
-/app/build
-/captures
-.externalNativeBuild
-.cxx
+build/
+**/build/
+*.log
+*.hprof
+gradle-app.setting
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+# Android Studio & IntelliJ IDEA
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+.navigation/
+output.json
+lint/
+
+# Local machine & SDK paths
 local.properties
+ndk.dir
+sdk.dir
+
+# Build outputs & packages
 *.apk
 *.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+
+# Signing keys & secrets
 *.jks
 *.keystore
+*.p12
+*.pem
+key.properties
+keystore.properties
+google-services.json
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Misc / temp
+*.tmp
+*.swp
+*~
