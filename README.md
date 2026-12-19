@@ -1,44 +1,105 @@
-# Bounce (Android 8–16 / API 26–36)
+# Bounce
 
-A minimal, non-interfering Android app that watches for messages from a specific sender (phone number, saved contact, or bank/service alphanumeric sender ID) and redirects only those matching messages to an assigned receiver phone number.
+A lightweight, non-interfering Android app (**Android 8–16 / API 26–36**) that watches incoming messages from a specific sender and automatically redirects only those messages to a phone number you assign.
 
-## Features
+---
 
-- **Simple Home Screen**: Enter the **Sender** and **Receiver** phone numbers (or pick directly from Contacts via the side button), then tap **`Start Redirecting`** — it turns into a red **`Forward Started`** button while active (tap again to stop).
-- **Top-Left Settings**: Toggle **Include sender info (`[From: sender]`)** at the top of redirected messages.
-- **Zero Interference**: Does **not** replace your default SMS app, never calls `abortBroadcast()`, never modifies or cancels notifications/messages, and ignores all other senders.
-- **SMS + Messages Notification Fallback**: Listens to both `SMS_RECEIVED` and notifications from Google Messages, Samsung Messages, Truecaller, and the default SMS app (catches real SMS, RCS Chat, and saved contact names).
-- **Smart Matching & Deduplication**: Handles country codes, formatting, India DLT sender ID suffixes (`-S`, `-T`, `-P`, `-G`), saved contact names/URIs, multi-part SMS reassembly, loop prevention, and 15-second cross-source deduplication.
-- **Background Monitor**: Persistent `specialUse` foreground service with a silent notification and Pause action, plus auto-start on boot and a 1-tap unrestricted battery shortcut.
-- **Dual-SIM Friendly**: Uses the device's default outbound SMS SIM via `SmsManager`.
-- **Recent Redirects Log**: Live list of the last 20 matching redirected/failed/skipped messages.
+## Overview
+
+Pick or enter a **sender** (phone number, saved contact, or bank/service sender ID) and a **receiver** phone number, then tap **Start Redirecting**. The button turns red (**Forward Started**) while active—tap it again to pause. All other messages and conversations remain completely untouched.
+
+---
+
+## Key Features
+
+- **Zero Interference**: Does **not** replace your default SMS app, never calls `abortBroadcast()`, never cancels or modifies notifications, and ignores every non-matching sender.
+- **Simple Home Screen**: Side **Contacts picker** buttons for both Sender and Receiver, a single **Start Redirecting / Forward Started** action button, and a live **Recent Redirects** log (last 20 matching events).
+- **Top-Left Settings**: Toggle **Include sender info** (`[From: sender]`) at the top of redirected messages.
+- **Dual Detection (SMS + Notifications)**: Watches both `SMS_RECEIVED` broadcasts and notifications from **Google Messages**, **Samsung Messages**, **Truecaller**, and the default SMS app—catching real SMS, RCS Chat messages, and saved contact names.
+- **Smart Matching**:
+  - Normalizes formatting and country codes (e.g., `+91 98765 43210` matches `9876543210` and `09876543210`).
+  - Supports carrier-prefixed and DLT-suffixed alphanumeric sender IDs (e.g., `AD-HDFCBK-S`, `VK-HDFCBK-T` match `HDFCBK`).
+  - Matches saved contact names and `tel:` / Contacts lookup URIs when `READ_CONTACTS` is granted.
+- **Reliable Forwarding**: Reassembles multi-part long SMS, prevents redirect loops, prefers the device's default outbound SMS SIM on dual-SIM phones, and deduplicates across SMS and notification listeners within a 15-second window.
+- **Background Monitoring**: Runs a persistent low-priority `specialUse` foreground service with a **Pause** notification action, restarts automatically on boot/app update, and includes a 1-tap unrestricted battery prompt.
+
+---
+
+## Permissions
+
+| Permission | Purpose |
+| --- | --- |
+| `RECEIVE_SMS` | Detect incoming SMS from the configured sender |
+| `SEND_SMS` | Forward matching messages to the receiver number |
+| `READ_CONTACTS` *(optional)* | Match saved contact names in Messages notifications |
+| `POST_NOTIFICATIONS` *(optional)* | Show background monitor and redirect status alerts |
+| `Notification Access` *(optional)* | Read SMS/RCS notifications from Messages & Truecaller apps |
+| `FOREGROUND_SERVICE_SPECIAL_USE` | Keep background monitoring alive when the app is closed |
+| `RECEIVE_BOOT_COMPLETED` | Restart background monitoring after device reboot |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Prompt to exempt Bounce from aggressive battery killing |
+
+---
+
+## Getting Started
+
+### Prerequisites
+- **Android Studio** (Meerkat / Narwhal or newer)
+- **Android 16 SDK (API 36)**
+- **JDK 21**
+
+### Build & Run
+1. Clone the repository:
+   ```bash
+   git clone <YOUR_REPO_URL>
+   cd "Message Redirect"
+   ```
+2. Open the folder in **Android Studio** and let Gradle sync (`AGP 8.13.2`, `Gradle 8.14.5`, `Kotlin 2.1.20`).
+3. Run unit tests:
+   ```powershell
+   .\gradlew testDebugUnitTest
+   ```
+   *(Or run `PhoneNumberMatcherTest` directly in Android Studio.)*
+4. Run on a connected device/emulator with **Run ▶**, or build a debug APK:
+   ```powershell
+   .\gradlew assembleDebug
+   ```
+   Output: `app/build/outputs/apk/debug/app-debug.apk`
+
+---
+
+## Android 15 / 16 & Samsung Setup Notes
+
+- **Sideloaded APK on Samsung One UI**: Temporarily turn off **Settings → Security and privacy → Auto Blocker** if installation is blocked.
+- **Restricted Settings**: If SMS permissions or Notification Access are greyed out after sideloading, open **Settings → Apps → Bounce → ⋮ → Allow restricted settings**, then grant permissions inside the app.
+- **Background Reliability**: Set Battery to **Unrestricted** (and on Samsung add `Bounce` under **Device care → Battery → Background usage limits → Never auto sleeping apps**).
+- **OTP Protection**: Because Bounce intentionally stays a non-default SMS app, Android 15/16 may delay certain OTP broadcasts or redact sensitive OTP notification text (`"Sensitive notification content hidden"`).
+- **Carrier Charges**: Forwarded messages use your SIM's standard SMS plan via `SmsManager`.
+
+---
 
 ## Project Structure
 
-- `app/src/main/java/com/messageredirect/app/MainActivity.kt` — Edge-to-edge Compose host, permissions, and Contacts picker.
-- `app/src/main/java/com/messageredirect/app/ui/HomeScreen.kt` — Material 3 home screen and Settings dialog.
-- `app/src/main/java/com/messageredirect/app/ui/HomeViewModel.kt` — UI state, validation, and live updates.
-- `app/src/main/java/com/messageredirect/app/receiver/SmsRedirectReceiver.kt` — Non-interfering `SMS_RECEIVED` receiver.
-- `app/src/main/java/com/messageredirect/app/receiver/SmsSentStatusReceiver.kt` — Outbound SMS failure callback receiver.
-- `app/src/main/java/com/messageredirect/app/receiver/BootReceiver.kt` — Restarts monitoring on boot/update.
-- `app/src/main/java/com/messageredirect/app/service/RedirectForegroundService.kt` — Persistent background monitor service.
-- `app/src/main/java/com/messageredirect/app/service/SmsNotificationListenerService.kt` — Zero-interference Messages/Truecaller notification listener.
-- `app/src/main/java/com/messageredirect/app/logic/PhoneNumberMatcher.kt` — Phone number, DLT sender ID, and dedup key matching.
-- `app/src/main/java/com/messageredirect/app/logic/ContactMatcher.kt` — Saved contact name and Person URI lookup.
-- `app/src/main/java/com/messageredirect/app/logic/SmsForwarder.kt` — Multipart forwarding via `SmsManager` with deduplication.
-- `app/src/main/java/com/messageredirect/app/logic/SmsForwardFormatter.kt` — Optional `[From: sender]` formatter.
-- `app/src/main/java/com/messageredirect/app/data/RedirectPreferences.kt` — Synchronous `SharedPreferences` store.
-
-## How to Build & Run
-
-1. Open this folder in **Android Studio** (with **Android 16 / API 36 SDK** and **JDK 21**).
-2. Let Gradle sync (`AGP 8.13.2`, `Gradle 8.14.5`, `Kotlin 2.1.20`, `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`).
-3. Run unit tests: `.\gradlew testDebugUnitTest` (or run `PhoneNumberMatcherTest` in Android Studio).
-4. Run on a phone/emulator via **Run ▶**, or build a debug APK via `.\gradlew assembleDebug`.
-
-## Android 15 / 16 & Samsung Notes
-
-- **Sideloading**: On Samsung One UI, temporarily turn off **Settings → Security and privacy → Auto Blocker** if APK installation is blocked.
-- **Restricted Settings**: If SMS permissions or Notification Access are greyed out, open **App Settings → ⋮ → Allow restricted settings**.
-- **Background Reliability**: Set Battery to **Unrestricted** (and on Samsung add `Bounce` under **Never auto sleeping apps**).
-- **OTP Protection**: Because Bounce intentionally stays a non-default SMS app, Android 15/16 may delay or redact certain 2FA/OTP notifications (`"Sensitive notification content hidden"`).
+```text
+app/src/main/java/com/messageredirect/app/
+├── MainActivity.kt                           # Compose host, permissions, and Contacts picker
+├── data/
+│   └── RedirectPreferences.kt                # SharedPreferences rule, log, and dedup storage
+├── logic/
+│   ├── ContactMatcher.kt                     # Saved contact name and Person URI matching
+│   ├── PhoneNumberMatcher.kt                 # Phone number, DLT sender ID, and dedup keys
+│   ├── SmsForwarder.kt                       # Dual-SIM multipart forwarding via SmsManager
+│   └── SmsForwardFormatter.kt                # [From: sender] message formatter
+├── receiver/
+│   ├── BootReceiver.kt                       # Restarts monitoring after reboot or app update
+│   ├── SmsRedirectReceiver.kt                # Non-interfering SMS_RECEIVED receiver
+│   └── SmsSentStatusReceiver.kt              # Carrier send failure callback receiver
+├── service/
+│   ├── RedirectForegroundService.kt          # Persistent specialUse background monitor
+│   └── SmsNotificationListenerService.kt     # Messages / Truecaller notification fallback
+├── ui/
+│   ├── HomeScreen.kt                         # Material 3 home screen and Settings dialog
+│   ├── HomeViewModel.kt                      # UI state, validation, and live updates
+│   └── theme/Theme.kt                        # Dynamic Material 3 light/dark theme
+└── util/
+    └── NotificationHelper.kt                 # Notification channels and status alerts
+```
