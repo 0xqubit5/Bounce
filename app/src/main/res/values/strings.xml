@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bounce</string>
+    <string name="notification_channel_name">Redirect Status</string>
+    <string name="notification_channel_desc">Alerts when a matching SMS message is redirected or fails to send.</string>
+    <string name="notif_forwarded_title">Message redirected</string>
+    <string name="notif_forwarded_text">From %1$s forwarded to %2$s</string>
+    <string name="notif_failed_title">Redirect failed</string>
+    <string name="notif_failed_text">Could not forward to %1$s: %2$s</string>
+    <string name="notif_skipped_title">Redirect skipped</string>
+    <string name="notif_loop_text">Skipped forwarding %1$s to prevent a message loop.</string>
+    <string name="monitor_channel_name">Background Monitor</string>
+    <string name="monitor_channel_desc">Keeps SMS sender monitoring active in the background.</string>
+    <string name="monitor_notif_title">Bounce Active</string>
+    <string name="monitor_notif_text">Watching %1$s → %2$s in background</string>
+    <string name="monitor_action_pause">Pause</string>
+</resources>
