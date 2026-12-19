@@ -42,12 +42,11 @@ Pick or enter a **sender** (phone number, saved contact, or bank/service sender 
 
 ## Download & Install APK
 
-Download the latest APK directly from GitHub Releases:
-
-**[Download Bounce APK](https://github.com/Rakesh2901/Bounce/releases/latest)**
+- **Direct Download (16.35 MB):** [Download app-debug.apk](https://github.com/Rakesh2901/Bounce/releases/latest/download/app-debug.apk)
+- **All Releases:** [GitHub Releases](https://github.com/Rakesh2901/Bounce/releases/latest)
 
 ### Install Steps
-1. Open the link above on your Android phone (Android 8–16 / API 26–36) and download **`app-debug.apk`** (or the latest release APK).
+1. Tap **[Download app-debug.apk](https://github.com/Rakesh2901/Bounce/releases/latest/download/app-debug.apk)** on your Android phone (Android 8–16 / API 26–36).
 2. Tap the downloaded file and allow **Install unknown apps** if prompted.
 3. Open **Bounce**, grant **Receive SMS**, **Send SMS**, **Contacts**, **Notification Access**, and **Unrestricted Battery**.
 4. Enter or pick the **Sender** and **Receiver** phone numbers, then tap **Start Redirecting**.
