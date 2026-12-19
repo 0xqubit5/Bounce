@@ -40,30 +40,17 @@ Pick or enter a **sender** (phone number, saved contact, or bank/service sender 
 
 ---
 
-## Getting Started
+## Download & Install APK
 
-### Prerequisites
-- **Android Studio** (Meerkat / Narwhal or newer)
-- **Android 16 SDK (API 36)**
-- **JDK 21**
+Download the latest APK directly from GitHub Releases:
 
-### Build & Run
-1. Clone the repository:
-   ```bash
-   git clone <YOUR_REPO_URL>
-   cd "Message Redirect"
-   ```
-2. Open the folder in **Android Studio** and let Gradle sync (`AGP 8.13.2`, `Gradle 8.14.5`, `Kotlin 2.1.20`).
-3. Run unit tests:
-   ```powershell
-   .\gradlew testDebugUnitTest
-   ```
-   *(Or run `PhoneNumberMatcherTest` directly in Android Studio.)*
-4. Run on a connected device/emulator with **Run ▶**, or build a debug APK:
-   ```powershell
-   .\gradlew assembleDebug
-   ```
-   Output: `app/build/outputs/apk/debug/app-debug.apk`
+**[Download Bounce APK](https://github.com/Rakesh2901/Bounce/releases/latest)**
+
+### Install Steps
+1. Open the link above on your Android phone (Android 8–16 / API 26–36) and download **`app-debug.apk`** (or the latest release APK).
+2. Tap the downloaded file and allow **Install unknown apps** if prompted.
+3. Open **Bounce**, grant **Receive SMS**, **Send SMS**, **Contacts**, **Notification Access**, and **Unrestricted Battery**.
+4. Enter or pick the **Sender** and **Receiver** phone numbers, then tap **Start Redirecting**.
 
 ---
 
